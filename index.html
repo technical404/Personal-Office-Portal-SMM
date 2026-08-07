@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Manager Office Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#f5f5f7}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+#P{
+  --bg:#f5f5f7;--panel:#ffffff;--border:#e5e5e5;--border-soft:#f0f0f0;
+  --text:#1d1d1f;--text-2:#6e6e73;
+  --accent:#1d1d1f;--accent-text:#ffffff;
+  --blue:#0071e3;--blue-bg:#e8f4fd;--blue-border:#cce5f9;
+  --green:#2e7d32;--green-bg:#e8f5e9;--green-border:#c8e6c9;
+  --red:#c62828;--red-bg:#ffebee;--red-border:#ffcdd2;
+  --orange:#ef6c00;--orange-bg:#fff3e0;--orange-border:#ffe0b2;
+  --purple:#6a4fc7;--purple-bg:#efe9fb;--purple-border:#dccdf6;
+  --danger:#d70015;--danger-bg:#fff0f0;--danger-border:#ffd6d6;
+  --hover:#f5f5f7;--row-hover:#fafafa;--shadow:0 1px 3px rgba(0,0,0,.04);
+  display:flex;min-height:100vh;background:var(--bg);color:var(--text);transition:background .2s,color .2s
+}
+#P[data-theme="dark"]{
+  --bg:#161618;--panel:#232326;--border:#38383c;--border-soft:#2c2c2f;
+  --text:#f2f2f3;--text-2:#98989d;
+  --accent:#f2f2f3;--accent-text:#161618;
+  --blue:#4da3ff;--blue-bg:#12283f;--blue-border:#1e3a5c;
+  --green:#5fbf68;--green-bg:#122a16;--green-border:#1c3d22;
+  --red:#ff6b6b;--red-bg:#3a1515;--red-border:#5c2020;
+  --orange:#ffab5e;--orange-bg:#3a260f;--orange-border:#5c3c17;
+  --purple:#b39dff;--purple-bg:#241c3d;--purple-border:#392c5c;
+  --danger:#ff6b6b;--danger-bg:#3a1515;--danger-border:#5c2020;
+  --hover:#2c2c2f;--row-hover:#28282b;--shadow:0 1px 3px rgba(0,0,0,.35)
+}
+#P .s{width:220px;flex-shrink:0;padding:20px 14px;background:var(--panel);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+#P .m{flex:1;padding:24px 28px;min-width:0;max-width:1200px}
+#P .n{width:100%;text-align:left;padding:9px 12px;border-radius:10px;border:none;background:transparent;color:var(--text-2);cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:4px;transition:background .15s}
+#P .n:hover{background:var(--hover)}
+#P .n.a{background:var(--accent);color:var(--accent-text);font-weight:500}
+#P .n svg{flex-shrink:0}
+#P .c{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+#P .t{font-size:16px;font-weight:600;margin-bottom:14px;color:var(--text)}
+#P .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+#P .sc{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+#P .sv{font-size:28px;font-weight:600;line-height:1.1;margin-bottom:4px;color:var(--text);font-variant-numeric:tabular-nums}
+#P .sl{font-size:13px;color:var(--text-2)}
+#P input,select,textarea{padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font-size:14px;width:100%;outline:none;transition:border-color .15s}
+#P input:focus,select:focus,textarea:focus{border-color:var(--text)}
+#P .b{padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer;font-size:14px;font-weight:500;transition:all .15s}
+#P .b:hover{background:var(--hover)}
+#P .bp{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+#P .bp:hover{opacity:.85}
+#P .bd{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-border)}
+#P .bd:hover{opacity:.85}
+#P table{width:100%;border-collapse:collapse;font-size:14px}
+#P th{text-align:left;padding:10px 8px;border-bottom:1.5px solid var(--border);color:var(--text-2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+#P td{padding:10px 8px;border-bottom:1px solid var(--border-soft);color:var(--text)}
+#P tr:hover td{background:var(--row-hover)}
+#P .x{overflow-x:auto}
+#P .z{font-size:12px;color:var(--text-2);margin-bottom:5px;display:block;font-weight:500}
+#P .tg{display:inline-flex;padding:3px 10px;border-radius:8px;font-size:12px;font-weight:600;background:var(--hover);border:1px solid var(--border);margin-right:4px}
+#P .tgb{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
+#P .tgg{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+#P .tgr{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+#P .tgo{background:var(--orange-bg);color:var(--orange);border-color:var(--orange-border)}
+#P .tgp{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-border)}
+#P .ra{opacity:0;transition:opacity .15s;white-space:nowrap}
+#P tr:hover .ra{opacity:1}
+#P .h{display:none!important}
+#P .logo{font-size:18px;font-weight:700;margin-bottom:24px;padding:0 6px;display:flex;align-items:center;gap:10px;color:var(--text)}
+#P .logo svg{color:var(--text)}
+#P .subt{font-size:13px;color:var(--text-2);margin-top:2px}
+#P .timeline-item{padding:8px 0;border-bottom:1px solid var(--border-soft);display:flex;gap:14px;align-items:flex-start}
+#P .timeline-time{color:var(--text-2);font-size:13px;min-width:68px;font-variant-numeric:tabular-nums;flex-shrink:0}
+#P .timeline-text{font-size:14px;color:var(--text);word-break:break-word}
+#P .empty{color:var(--text-2);font-size:14px;padding:12px 0}
+#P .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#P .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+#P .section-header{font-size:20px;font-weight:700;margin-bottom:18px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:12px}
+#P .comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#P .comparison-card{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--panel)}
+#P .comparison-card h4{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--text-2)}
+#P .theme-btn{margin-top:auto;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text-2);cursor:pointer;font-size:13px;font-weight:500}
+#P .theme-btn:hover{background:var(--hover)}
+#P .edit-banner{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:500;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#P .edit-banner button{background:none;border:none;color:var(--blue);font-weight:600;cursor:pointer;font-size:13px}
+#P .progress-wrap{margin-bottom:16px}
+#P .progress-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--text-2)}
+#P .progress-bar{height:10px;border-radius:6px;background:var(--border-soft);overflow:hidden}
+#P .progress-fill{height:100%;border-radius:6px;background:var(--blue);transition:width .3s}
+#P .progress-fill.over{background:var(--green)}
+#P .chart-wrap{position:relative;height:260px;margin-top:6px}
+#P .loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:14px;z-index:999}
+#P .subhead{font-size:13px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.03em;margin:18px 0 8px}
+#P .subhead:first-child{margin-top:0}
+@media(max-width:900px){#P .s{width:64px;padding:16px 8px}#P .s span:last-child{display:none}#P .m{padding:16px}#P .comparison-grid{grid-template-columns:1fr}#P .theme-btn span:last-child{display:none}}
+</style>
+<base target="_blank">
+</head>
+<body>
+<div id="P">
+<div id="loadOverlay" class="loading-overlay">Loading your data…</div>
+<aside class="s">
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 6.18c1.6 0 2.9 1.3 2.9 2.9v1.6h1.6c1.1 0 2 .9 2 2v5.8c0 1.1-.9 2-2 2H7.5c-1.1 0-2-.9-2-2v-5.8c0-1.1.9-2 2-2h1.7V9.08c0-1.6 1.3-2.9 2.9-2.9Zm0 1.8c-.6 0-1.1.5-1.1 1.1v1.6h2.2V9.07c0-.6-.5-1.1-1.1-1.1Z" fill="currentColor"/></svg>
+    <span>SM Portal</span>
+  </div>
+  <button class="n a" data-t="d" onclick="T('d')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 3.08h1v15H20v1H4V3.08Zm14.293 4.3L14.5 11.17l-2.793-2.793L7.707 12.38l-1.414-1.414L11.293 5.964l1.414 1.414 2.172-2.172 1.414 2Z" fill="currentColor"/></svg>
+    <span>Dashboard</span>
+  </button>
+  <button class="n" data-t="e" onclick="T('e')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 6.6H5v14h14v-14Zm0-2c1.1 0 2 .9 2 2v14c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2v-14c0-1.1.9-2 2-2h14ZM7.5 11.5h8v1h-8v-1Zm0 3h5v1h-5v-1Z" fill="currentColor"/></svg>
+    <span>Employee</span>
+  </button>
+  <button class="n" data-t="g" onclick="T('g')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2.2c5.3 0 9.6 4.3 9.6 9.6 0 5.3-4.3 9.6-9.6 9.6-1.6 0-3.1-.4-4.4-1.1L2.4 22l1.3-4c-.9-1.5-1.4-3.3-1.4-5.2 0-5.3 4.3-9.6 9.6-9.6Zm0 1.8c-4.3 0-7.8 3.5-7.8 7.8 0 1.6.5 3.1 1.3 4.4l.2.3-.8 2.5 2.6-.6.3.1c1.1.6 2.3.9 3.6.9 4.3 0 7.8-3.5 7.8-7.8s-3.5-7.7-7.8-7.7Z" fill="currentColor"/></svg>
+    <span>Engagement</span>
+  </button>
+  <button class="n" data-t="c" onclick="T('c')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 6.18c1.6 0 2.9 1.3 2.9 2.9v1.6h1.6c1.1 0 2 .9 2 2v5.8c0 1.1-.9 2-2 2H7.5c-1.1 0-2-.9-2-2v-5.8c0-1.1.9-2 2-2h1.7V9.08c0-1.6 1.3-2.9 2.9-2.9Zm0 1.8c-.6 0-1.1.5-1.1 1.1v1.6h2.2V9.07c0-.6-.5-1.1-1.1-1.1Z" fill="currentColor"/></svg>
+    <span>Creation</span>
+  </button>
+  <button class="n" data-t="p" onclick="T('p')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15.5 15.5h-7v1.8h7v-1.8Zm2.5-4.2H6v1.8h12v-1.8Zm2.5-4.2H3.5v1.8H20V7.1Zm-5.5-4.2h-7v1.8h7V2.9Z" fill="currentColor"/></svg>
+    <span>Posts</span>
+  </button>
+  <button class="n" data-t="go" onclick="T('go')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+    <span>Goals</span>
+  </button>
+  <button class="n" data-t="ta" onclick="T('ta')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 9.5l1.6 1.6L13 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 15h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span>Tasks</span>
+  </button>
+  <button class="n" data-t="le" onclick="T('le')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="10" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.6"/><path d="M4 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 8v5M15.5 10.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span>Leads</span>
+  </button>
+  <button class="n" data-t="o" onclick="T('o')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2.9v12.74l3.46-3.46 1.42 1.42L12 18.45l-5.88-5.75 1.42-1.42L11 15.64V2.9h1ZM4.1 18.2c0-.5.4-.9.9-.9H19c.5 0 .9.4.9.9V20c0 .5-.4.9-.9.9H5c-.5 0-.9-.4-.9-.9v-1.8Z" fill="currentColor"/></svg>
+    <span>Output</span>
+  </button>
+  <button class="n" data-t="s" onclick="T('s')">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12.1 2c2.1 0 4 .3 5.4.9 1.3.5 2.3 1.3 2.3 2.4v13.2c0 1.1-1 1.9-2.3 2.4-1.4.6-3.3.9-5.4.9-2.1 0-4.1-.3-5.5-.9-1.5-.6-2.5-1.3-2.5-2.4V5.3c0-1.1 1-1.9 2.5-2.4C8 2.3 10 2 12.1 2Zm0 1.8c-1.9 0-3.6.3-4.8.8-1.1.4-1.6 1-1.6 1.1 0 .2.5.7 1.6 1.1 1.2.5 2.9.7 4.8.7 1.9 0 3.6-.3 4.8-.7 1.1-.4 1.6-1 1.6-1.1 0-.2-.5-.7-1.6-1.1-1.2-.5-2.9-.8-4.8-.8Zm6.3 3.6c-.5.3-1.1.6-1.8.8-1.3.5-3 .7-4.5.7-1.6 0-3.2-.2-4.5-.7-.7-.2-1.3-.5-1.8-.8v2.9c0 .2.5.7 1.6 1.1 1.2.5 2.9.7 4.8.7 1.9 0 3.6-.3 4.8-.7 1.1-.4 1.6-1 1.6-1.1V7.4Zm0 5.5c-.5.3-1.1.6-1.8.8-1.3.5-3 .7-4.5.7-1.6 0-3.2-.2-4.5-.7-.7-.2-1.3-.5-1.8-.8v2.9c0 .2.5.7 1.6 1.1 1.2.5 2.9.7 4.8.7 1.9 0 3.6-.3 4.8-.7 1.1-.4 1.6-1 1.6-1.1v-2.9Z" fill="currentColor"/></svg>
+    <span>Data Store</span>
+  </button>
+  <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+    <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.6"/></svg>
+    <span id="themeLabel">Dark mode</span>
+  </button>
+</aside>
+
+<main class="m">
+  <div id="td">
+    <div class="section-header">Dashboard</div>
+    <div class="g">
+      <div class="sc"><div class="sv" id="dl">--</div><div class="sl">Login today</div></div>
+      <div class="sc"><div class="sv" id="do">--</div><div class="sl">Logout today</div></div>
+      <div class="sc"><div class="sv" id="dr">0</div><div class="sl">Work reports</div></div>
+      <div class="sc"><div class="sv" id="dp">0</div><div class="sl">Posts created</div></div>
+      <div class="sc"><div class="sv" id="dc">0</div><div class="sl">Comment replies</div></div>
+      <div class="sc"><div class="sv" id="dm">0</div><div class="sl">DM replies</div></div>
+    </div>
+    <div class="c">
+      <div class="t">Quick actions</div>
+      <div class="btn-row">
+        <button class="b bp" onclick="QL('in')">Log in now</button>
+        <button class="b bd" onclick="QL('out')">Log out now</button>
+        <button class="b" onclick="T('e')">Add work report</button>
+        <button class="b" onclick="T('c')">Log creation</button>
+        <button class="b" onclick="T('g')">Log engagement</button>
+        <button class="b" onclick="T('ta')">Log delegated task</button>
+        <button class="b" onclick="T('le')">Log a lead</button>
+      </div>
+    </div>
+    <div class="c">
+      <div class="t">This month's goal progress</div>
+      <div id="dgoal"></div>
+    </div>
+    <div class="c">
+      <div class="t">Today's timeline</div>
+      <div id="dtl" class="empty">No activity yet.</div>
+    </div>
+  </div>
+
+  <div id="te" class="h">
+    <div class="section-header">Employee summary</div>
+    <div class="c">
+      <div class="t">Attendance</div>
+      <div class="form-grid">
+        <div><span class="z">Date</span><input type="date" id="ed"></div>
+        <div><span class="z">Login time</span><input type="time" id="el"></div>
+        <div><span class="z">Logout time</span><input type="time" id="eo"></div>
+      </div>
+      <div class="btn-row">
+        <button class="b bp" onclick="SA()">Save attendance</button>
+        <button class="b" onclick="SN('el')">Set login now</button>
+        <button class="b" onclick="SN('eo')">Set logout now</button>
+      </div>
+    </div>
+    <div class="c">
+      <div class="t">Leaves & college leave</div>
+      <div id="leaveBanner"></div>
+      <div class="form-grid">
+        <div><span class="z">Type</span><select id="lt"><option value="late">Late join</option><option value="leave">Leave</option><option value="college">College leave</option></select></div>
+        <div><span class="z">Date</span><input type="date" id="ld"></div>
+        <div><span class="z">Reason / Mail subject</span><input type="text" id="lr" placeholder="e.g. College fest permission"></div>
+      </div>
+      <button class="b bp" id="lBtn" onclick="SL()">Save leave entry</button>
+    </div>
+    <div class="c">
+      <div class="t">4-time work report (12pm, 2pm, 4pm, 6pm)</div>
+      <div class="form-grid">
+        <div><span class="z">Date</span><input type="date" id="rd"></div>
+        <div><span class="z">12 PM report</span><textarea id="r12" rows="2" placeholder="What you did at 12pm..."></textarea></div>
+        <div><span class="z">2 PM report</span><textarea id="r14" rows="2" placeholder="What you did at 2pm..."></textarea></div>
+        <div><span class="z">4 PM report</span><textarea id="r16" rows="2" placeholder="What you did at 4pm..."></textarea></div>
+        <div><span class="z">6 PM report</span><textarea id="r18" rows="2" placeholder="What you did at 6pm..."></textarea></div>
+        <div><span class="z">Other</span><textarea id="rot" rows="2" placeholder="Anything else worth noting..."></textarea></div>
+      </div>
+      <button class="b bp" onclick="SWR()" style="margin-top:6px">Save work report</button>
+    </div>
+    <div class="c">
+      <div class="t">Recent attendance & leaves</div>
+      <div class="x"><table><thead><tr><th>Date</th><th>Login</th><th>Logout</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="tg" class="h">
+    <div class="section-header">Engagement</div>
+    <div class="c">
+      <div class="t">Log engagement</div>
+      <div id="engBanner"></div>
+      <div class="form-grid">
+        <div><span class="z">Date</span><input type="date" id="gd"></div>
+        <div><span class="z">Platform</span><select id="gp"><option>Instagram</option><option>Facebook</option><option>LinkedIn</option><option>Twitter/X</option><option>YouTube</option><option>Other</option></select></div>
+        <div><span class="z">Comment replies</span><input type="number" id="gc" min="0" value="0"></div>
+        <div><span class="z">DM replies</span><input type="number" id="gm" min="0" value="0"></div>
+        <div><span class="z">Account reach</span><input type="number" id="gr" min="0" value="0" placeholder="Accounts reached"></div>
+      </div>
+      <button class="b bp" onclick="SG()">Save engagement</button>
+    </div>
+    <div class="c">
+      <div class="t">Engagement history</div>
+      <div class="x"><table><thead><tr><th>Date</th><th>Platform</th><th>Comments</th><th>DMs</th><th>Reach</th><th>Total replies</th><th></th></tr></thead><tbody id="gtb"></tbody></table></div>
+    </div>
+    <div class="c">
+      <div class="t">Platform totals (this month)</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px" id="gstat"></div>
+      <div class="chart-wrap"><canvas id="gchart"></canvas></div>
+    </div>
+  </div>
+
+  <div id="tc" class="h">
+    <div class="section-header">Creation</div>
+    <div class="c">
+      <div class="t">Log new creation</div>
+      <div id="createBanner"></div>
+      <div class="form-grid">
+        <div><span class="z">Date</span><input type="date" id="cd"></div>
+        <div><span class="z">Post type</span><select id="ct"><option>Static</option><option>Carousel</option><option>Reel cover</option><option>New joiner</option><option>Achievement</option><option>Anniversary</option></select></div>
+        <div><span class="z">Count</span><input type="number" id="cc" min="1" value="1"></div>
+        <div><span class="z">Description / Notes</span><input type="text" id="cn" placeholder="Optional details..."></div>
+      </div>
+      <button class="b bp" id="cBtn" onclick="SC()">Save creation</button>
+    </div>
+    <div class="c">
+      <div class="t">Creation summary by type</div>
+      <div class="g" id="csum"></div>
+      <div class="chart-wrap" style="height:220px"><canvas id="cchart"></canvas></div>
+    </div>
+    <div class="c">
+      <div class="t">Creation history</div>
+      <div class="x"><table><thead><tr><th>Date</th><th>Type</th><th>Count</th><th>Note</th><th></th></tr></thead><tbody id="ctb"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="tp" class="h">
+    <div class="section-header">Posts</div>
+    <div class="c">
+      <div class="t">Log a post</div>
+      <div id="postBanner"></div>
+      <div class="form-grid">
+        <div><span class="z">Date</span><input type="date" id="pd"></div>
+        <div><span class="z">Time</span><input type="time" id="pt"></div>
+        <div><span class="z">Platform</span><select id="pp"><option>Instagram</option><option>Facebook</option><option>LinkedIn</option><option>Twitter/X</option><option>YouTube</option><option>Other</option></select></div>
+        <div><span class="z">Post type</span><select id="pty"><option>Static</option><option>Carousel</option><option>Reel</option><option>Story</option><option>Video</option><option>Text</option></select></div>
+        <div><span class="z">Caption / Title</span><input type="text" id="pc" placeholder="Brief description..."></div>
+      </div>
+      <button class="b bp" id="pBtn" onclick="SP()">Save post</button>
+    </div>
+    <div class="c">
+      <div class="t">Posts by platform</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="pchart"></canvas></div>
+    </div>
+    <div class="c">
+      <div class="t">Post calendar</div>
+      <div class="x"><table><thead><tr><th>Date</th><th>Time</th><th>Platform</th><th>Type</th><th>Caption</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="tgo" class="h">
+    <div class="section-header">Goals</div>
+    <div class="c">
+      <div class="t">Set monthly targets</div>
+      <div class="form-grid">
+        <div><span class="z">Month</span><input type="month" id="gomo"></div>
+        <div><span class="z">Posts target</span><input type="number" id="gopo" min="0" placeholder="e.g. 20"></div>
+        <div><span class="z">Engagement replies target</span><input type="number" id="goen" min="0" placeholder="e.g. 300"></div>
+        <div><span class="z">Creation pieces target</span><input type="number" id="gocr" min="0" placeholder="e.g. 15"></div>
+      </div>
+      <button class="b bp" onclick="SGoal()">Save goals</button>
+    </div>
+    <div class="c">
+      <div class="t">Progress for selected month</div>
+      <div id="goalProgress"></div>
+    </div>
+  </div>
+
+  <div id="tta" class="h">
+    <div class="section-header">Delegated tasks</div>
+    <div class="c">
+      <div class="t">Log a task someone gave you</div>
+      <div id="taskBanner"></div>
+      <div class="form-grid">
+        <div><span class="z">Date</span><input type="date" id="tad"></div>
+        <div><span class="z">Time</span><input type="time" id="tat"></div>
+        <div><span class="z">Given by</span><input type="text" id="taf" placeholder="Who gave you this task..."></div>
+        <div><span class="z">Task</span><input type="text" id="tan" placeholder="What you were asked to do..."></div>
+      </div>
+      <button class="b bp" id="taBtn" onclick="SD()">Save task</button>
+    </div>
+    <div class="c">
+      <div class="t">Task history</div>
+      <div class="x"><table><thead><tr><th>Date</th><th>Time</th><th>Given by</th><th>Task</th><th></th></tr></thead><tbody id="tatb"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="tle" class="h">
+    <div class="section-header">Lead generation</div>
+    <div class="c">
+      <div class="t">Log a lead</div>
+      <div id="leadBanner"></div>
+      <div class="form-grid">
+        <div><span class="z">Name</span><input type="text" id="len" placeholder="Lead's name"></div>
+        <div><span class="z">Phone</span><input type="tel" id="lep" placeholder="Phone number"></div>
+        <div><span class="z">Email</span><input type="email" id="lee" placeholder="Email address"></div>
+        <div><span class="z">Platform</span><select id="lepl"><option>Instagram</option><option>Facebook</option><option>LinkedIn</option><option>Twitter/X</option><option>YouTube</option><option>Other</option></select></div>
+        <div><span class="z">Date</span><input type="date" id="led"></div>
+      </div>
+      <button class="b bp" id="leBtn" onclick="SLead()">Save lead</button>
+    </div>
+    <div class="c">
+      <div class="t">Leads by platform (this month)</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap" id="lestat"></div>
+    </div>
+    <div class="c">
+      <div class="t">Lead history</div>
+      <div class="x"><table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Platform</th><th>Date</th><th></th></tr></thead><tbody id="letb"></tbody></table></div>
+    </div>
+    <div class="c">
+      <div class="t">Export leads (.xls)</div>
+      <div class="form-grid">
+        <div><span class="z">Single day</span><input type="date" id="leExDay"></div>
+        <div><span class="z">Whole month</span><input type="month" id="leExMo"></div>
+      </div>
+      <div class="btn-row">
+        <button class="b bp" onclick="DLead('day')">Download day's leads</button>
+        <button class="b bp" onclick="DLead('month')">Download month's leads</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-2);margin-top:8px">Columns: Name | Phone | Email | Platform | Date</p>
+    </div>
+  </div>
+
+  <div id="to" class="h">
+    <div class="section-header">Output & reports</div>
+    <div class="c">
+      <div class="t">Attendance & leave report (.xls)</div>
+      <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:180px;max-width:240px"><span class="z">Month</span><input type="month" id="oma"></div>
+        <button class="b bp" onclick="DX('att')">Download attendance report</button>
+      </div>
+    </div>
+    <div class="c">
+      <div class="t">Daily work update (.xls)</div>
+      <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:180px;max-width:240px"><span class="z">Month</span><input type="month" id="omd"></div>
+        <button class="b bp" onclick="DX('daily')">Download daily update</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-2);margin-top:4px">Format: Date | Day | 12pm | 2pm | 4pm | 6pm | Other</p>
+    </div>
+    <div class="c">
+      <div class="t">Quick CSV exports</div>
+      <div class="btn-row">
+        <button class="b" onclick="DC('attendance')">Attendance CSV</button>
+        <button class="b" onclick="DC('leaves')">Leaves CSV</button>
+        <button class="b" onclick="DC('workreports')">Work reports CSV</button>
+        <button class="b" onclick="DC('engagement')">Engagement CSV</button>
+        <button class="b" onclick="DC('creation')">Creation CSV</button>
+        <button class="b" onclick="DC('posts')">Posts CSV</button>
+        <button class="b" onclick="DC('tasks')">Tasks CSV</button>
+        <button class="b" onclick="DC('leads')">Leads CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ts" class="h">
+    <div class="section-header">Data store & comparison</div>
+    <div class="c">
+      <div class="t">View stored data</div>
+      <div class="form-grid">
+        <div style="grid-column:1/-1"><span class="z">Search all data</span><input type="text" id="gsearch" placeholder="Search across every dataset..." oninput="GS()"></div>
+        <div><span class="z">Dataset</span><select id="dsd" onchange="RV()"><option value="attendance">Attendance</option><option value="leaves">Leaves</option><option value="workreports">Work reports</option><option value="engagement">Engagement</option><option value="creation">Creation</option><option value="posts">Posts</option><option value="tasks">Tasks</option><option value="leads">Leads</option></select></div>
+        <div><span class="z">Filter month</span><input type="month" id="dsm" onchange="RV()"></div>
+      </div>
+      <div class="x" style="max-height:340px;overflow-y:auto;margin-top:12px">
+        <table id="dst"><thead><tr><th>Select a dataset to view</th></tr></thead><tbody></tbody></table>
+      </div>
+      <button class="b" onclick="DC(document.getElementById('dsd').value)" style="margin-top:10px">Download this CSV</button>
+    </div>
+    <div class="c">
+      <div class="t">Month-to-month comparison</div>
+      <div class="form-grid">
+        <div><span class="z">Dataset</span><select id="cmd"><option value="engagement">Engagement (replies & reach)</option><option value="creation">Creation</option><option value="posts">Posts</option><option value="leads">Leads</option></select></div>
+        <div><span class="z">Month A</span><input type="month" id="cm1"></div>
+        <div><span class="z">Month B</span><input type="month" id="cm2"></div>
+      </div>
+      <button class="b bp" onclick="RC()" style="margin-top:6px">Compare months</button>
+      <div id="cres" style="margin-top:16px"></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+(function(){
+const Td=new Date().toISOString().split('T')[0],Tm=Td.slice(0,7);
+const DS_KEYS=['attendance','leaves','workreports','engagement','creation','posts','tasks','leads'];
+const DATA={attendance:[],leaves:[],workreports:[],engagement:[],creation:[],posts:[],tasks:[],leads:[]};
+let GOALS={};
+let THEME='light';
+let charts={g:null,c:null,p:null};
+let editing={leave:null,create:null,post:null,task:null,lead:null};
+const WR_LABELS={r12:'12:00 PM',r14:'2:00 PM',r16:'4:00 PM',r18:'6:00 PM',rot:'Other'};
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function to12(t){
+  if(!t)return t;
+  const parts=t.split(':');if(parts.length<2)return t;
+  let h=parseInt(parts[0],10),m=parts[1];
+  if(isNaN(h))return t;
+  const ap=h>=12?'PM':'AM';
+  h=h%12;if(h===0)h=12;
+  return h+':'+m+' '+ap;
+}
+
+async function sGet(key,def){
+  try{const r=await window.storage.get(key,false);return r&&r.value?JSON.parse(r.value):def;}catch(e){return def;}
+}
+async function sSet(key,val){
+  try{const r=await window.storage.set(key,JSON.stringify(val),false);return !!r;}catch(e){console.error('Storage save failed for',key,e);return false;}
+}
+
+function cssVar(name){return getComputedStyle(document.getElementById('P')).getPropertyValue(name).trim();}
+
+async function init(){
+  const results=await Promise.all(DS_KEYS.map(k=>sGet(k,[])));
+  DS_KEYS.forEach((k,i)=>DATA[k]=results[i]||[]);
+  GOALS=await sGet('goals',{});
+  THEME=await sGet('theme','light');
+  applyTheme(THEME,false);
+  ['ed','ld','rd','gd','cd','pd','dsm','oma','omd','cm1','cm2','gomo','tad','led','leExDay','leExMo'].forEach(id=>{
+    const e=document.getElementById(id);if(!e)return;
+    if(id==='dsm'||id==='oma'||id==='omd'||id==='cm1'||id==='cm2'||id==='gomo'||id==='leExMo')e.value=Tm;
+    else e.value=Td;
+  });
+  document.getElementById('loadOverlay').remove();
+  RD();
+}
+
+window.T=function(t){
+  document.querySelectorAll('#P .n[data-t]').forEach(n=>n.classList.toggle('a',n.dataset.t===t));
+  ['d','e','g','c','p','go','ta','le','o','s'].forEach(x=>document.getElementById('t'+x).classList.toggle('h',x!==t));
+  if(t==='d')RD();if(t==='e')RE();if(t==='g')RG();if(t==='c')RCr();if(t==='p')RP();if(t==='go')RGoal();if(t==='ta')RTa();if(t==='le')RLe();if(t==='s')RV();
+};
+
+window.toggleTheme=function(){applyTheme(THEME==='dark'?'light':'dark',true);};
+function applyTheme(mode,persist){
+  THEME=mode;
+  document.getElementById('P').dataset.theme=mode;
+  document.getElementById('themeLabel').textContent=mode==='dark'?'Light mode':'Dark mode';
+  if(persist){sSet('theme',mode);}
+  if(!document.getElementById('tg').classList.contains('h'))RG();
+  if(!document.getElementById('tc').classList.contains('h'))RCr();
+  if(!document.getElementById('tp').classList.contains('h'))RP();
+}
+
+window.SN=function(id){const n=new Date(),h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0');document.getElementById(id).value=h+':'+m;};
+
+window.QL=async function(ty){
+  const e=DATA.attendance.find(x=>x.d===Td);
+  const nowStr=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');};
+  const tm=nowStr();
+  if(e){if(ty==='in')e.li=tm;else e.lo=tm;}
+  else DATA.attendance.push({d:Td,li:ty==='in'?tm:'',lo:ty==='out'?tm:'',id:Date.now()});
+  await sSet('attendance',DATA.attendance);
+  RD();
+  if(ty==='out'){alert('Logged out at '+to12(tm)+'\n\ndid uh filled check list?');}
+  else{alert('Logged in at '+to12(tm));}
+};
+
+window.SA=async function(){
+  const d=document.getElementById('ed').value,li=document.getElementById('el').value,lo=document.getElementById('eo').value;
+  if(!d)return alert('Select a date');
+  const i=DATA.attendance.findIndex(x=>x.d===d);
+  const r={d,li,lo,id:i>=0?DATA.attendance[i].id:Date.now()};
+  if(i>=0)DATA.attendance[i]=r;else DATA.attendance.push(r);
+  await sSet('attendance',DATA.attendance);
+  RE();alert('Attendance saved');
+};
+
+window.SL=async function(){
+  const d=document.getElementById('ld').value,t=document.getElementById('lt').value,r=document.getElementById('lr').value;
+  if(!d)return alert('Select a date');
+  if(editing.leave){
+    const i=DATA.leaves.findIndex(x=>x.id===editing.leave);
+    if(i>=0)DATA.leaves[i]={d,t,r,id:editing.leave};
+    editing.leave=null;setLeaveEditUI();
+  }else{
+    DATA.leaves.push({d,t,r,id:Date.now()});
+  }
+  await sSet('leaves',DATA.leaves);
+  document.getElementById('lr').value='';
+  RE();alert('Leave entry saved');
+};
+window.EL=function(id){
+  const e=DATA.leaves.find(x=>x.id===id);if(!e)return;
+  document.getElementById('ld').value=e.d;document.getElementById('lt').value=e.t;document.getElementById('lr').value=e.r||'';
+  editing.leave=id;setLeaveEditUI();T('e');window.scrollTo(0,0);
+};
+window.cancelLeaveEdit=function(){editing.leave=null;setLeaveEditUI();document.getElementById('lr').value='';};
+function setLeaveEditUI(){
+  const btn=document.getElementById('lBtn'),banner=document.getElementById('leaveBanner');
+  if(editing.leave){btn.textContent='Update leave entry';banner.innerHTML='<div class="edit-banner">Editing an existing leave entry <button onclick="cancelLeaveEdit()">Cancel</button></div>';}
+  else{btn.textContent='Save leave entry';banner.innerHTML='';}
+}
+
+window.SWR=async function(){
+  const d=document.getElementById('rd').value;if(!d)return alert('Select a date');
+  const i=DATA.workreports.findIndex(x=>x.d===d);
+  const r={d,r12:document.getElementById('r12').value,r14:document.getElementById('r14').value,r16:document.getElementById('r16').value,r18:document.getElementById('r18').value,rot:document.getElementById('rot').value,id:i>=0?DATA.workreports[i].id:Date.now()};
+  if(i>=0)DATA.workreports[i]=r;else DATA.workreports.push(r);
+  await sSet('workreports',DATA.workreports);
+  ['r12','r14','r16','r18','rot'].forEach(id=>document.getElementById(id).value='');
+  RE();alert('Work report saved');
+};
+
+window.SG=async function(){
+  const d=document.getElementById('gd').value,p=document.getElementById('gp').value,c=parseInt(document.getElementById('gc').value)||0,m=parseInt(document.getElementById('gm').value)||0,r=parseInt(document.getElementById('gr').value)||0;
+  if(!d)return alert('Select a date');
+  const i=DATA.engagement.findIndex(x=>x.d===d&&x.p===p);
+  const rec={d,p,c,m,r,tot:c+m,id:i>=0?DATA.engagement[i].id:Date.now()};
+  if(i>=0)DATA.engagement[i]=rec;else DATA.engagement.push(rec);
+  await sSet('engagement',DATA.engagement);
+  document.getElementById('gc').value=0;document.getElementById('gm').value=0;document.getElementById('gr').value=0;
+  RG();alert('Engagement saved');
+};
+
+window.SC=async function(){
+  const d=document.getElementById('cd').value,t=document.getElementById('ct').value,c=parseInt(document.getElementById('cc').value)||1,n=document.getElementById('cn').value;
+  if(!d)return alert('Select a date');
+  if(editing.create){
+    const i=DATA.creation.findIndex(x=>x.id===editing.create);
+    if(i>=0)DATA.creation[i]={d,t,c,n,id:editing.create};
+    editing.create=null;setCreateEditUI();
+  }else{
+    DATA.creation.push({d,t,c,n,id:Date.now()});
+  }
+  await sSet('creation',DATA.creation);
+  document.getElementById('cn').value='';document.getElementById('cc').value=1;
+  RCr();alert('Creation logged');
+};
+window.EC=function(id){
+  const e=DATA.creation.find(x=>x.id===id);if(!e)return;
+  document.getElementById('cd').value=e.d;document.getElementById('ct').value=e.t;document.getElementById('cc').value=e.c;document.getElementById('cn').value=e.n||'';
+  editing.create=id;setCreateEditUI();T('c');window.scrollTo(0,0);
+};
+window.cancelCreateEdit=function(){editing.create=null;setCreateEditUI();document.getElementById('cn').value='';document.getElementById('cc').value=1;};
+function setCreateEditUI(){
+  const btn=document.getElementById('cBtn'),banner=document.getElementById('createBanner');
+  if(editing.create){btn.textContent='Update creation';banner.innerHTML='<div class="edit-banner">Editing an existing creation entry <button onclick="cancelCreateEdit()">Cancel</button></div>';}
+  else{btn.textContent='Save creation';banner.innerHTML='';}
+}
+
+window.SP=async function(){
+  const d=document.getElementById('pd').value,t=document.getElementById('pt').value,p=document.getElementById('pp').value,ty=document.getElementById('pty').value,c=document.getElementById('pc').value;
+  if(!d)return alert('Select a date');
+  if(editing.post){
+    const i=DATA.posts.findIndex(x=>x.id===editing.post);
+    if(i>=0)DATA.posts[i]={d,t,p,ty,c,id:editing.post};
+    editing.post=null;setPostEditUI();
+  }else{
+    DATA.posts.push({d,t,p,ty,c,id:Date.now()});
+  }
+  await sSet('posts',DATA.posts);
+  document.getElementById('pc').value='';document.getElementById('pt').value='';
+  RP();alert('Post saved');
+};
+window.EP=function(id){
+  const e=DATA.posts.find(x=>x.id===id);if(!e)return;
+  document.getElementById('pd').value=e.d;document.getElementById('pt').value=e.t||'';document.getElementById('pp').value=e.p;document.getElementById('pty').value=e.ty;document.getElementById('pc').value=e.c||'';
+  editing.post=id;setPostEditUI();T('p');window.scrollTo(0,0);
+};
+window.cancelPostEdit=function(){editing.post=null;setPostEditUI();document.getElementById('pc').value='';};
+function setPostEditUI(){
+  const btn=document.getElementById('pBtn'),banner=document.getElementById('postBanner');
+  if(editing.post){btn.textContent='Update post';banner.innerHTML='<div class="edit-banner">Editing an existing post <button onclick="cancelPostEdit()">Cancel</button></div>';}
+  else{btn.textContent='Save post';banner.innerHTML='';}
+}
+
+window.SD=async function(){
+  const d=document.getElementById('tad').value,t=document.getElementById('tat').value,f=document.getElementById('taf').value,n=document.getElementById('tan').value;
+  if(!d)return alert('Select a date');
+  if(!f||!n)return alert('Fill in who gave the task and what it is');
+  if(editing.task){
+    const i=DATA.tasks.findIndex(x=>x.id===editing.task);
+    if(i>=0)DATA.tasks[i]={d,t,f,n,id:editing.task};
+    editing.task=null;setTaskEditUI();
+  }else{
+    DATA.tasks.push({d,t,f,n,id:Date.now()});
+  }
+  await sSet('tasks',DATA.tasks);
+  document.getElementById('taf').value='';document.getElementById('tan').value='';
+  RTa();alert('Task saved');
+};
+window.ETa=function(id){
+  const e=DATA.tasks.find(x=>x.id===id);if(!e)return;
+  document.getElementById('tad').value=e.d;document.getElementById('tat').value=e.t||'';document.getElementById('taf').value=e.f||'';document.getElementById('tan').value=e.n||'';
+  editing.task=id;setTaskEditUI();T('ta');window.scrollTo(0,0);
+};
+window.cancelTaskEdit=function(){editing.task=null;setTaskEditUI();document.getElementById('taf').value='';document.getElementById('tan').value='';};
+function setTaskEditUI(){
+  const btn=document.getElementById('taBtn'),banner=document.getElementById('taskBanner');
+  if(editing.task){btn.textContent='Update task';banner.innerHTML='<div class="edit-banner">Editing an existing task <button onclick="cancelTaskEdit()">Cancel</button></div>';}
+  else{btn.textContent='Save task';banner.innerHTML='';}
+}
+function RTa(){
+  const v=DATA.tasks.slice().sort((x,y)=>(y.d+((y.t)||'')).localeCompare(x.d+((x.t)||'')));
+  document.getElementById('tatb').innerHTML=v.map(x=>'<tr><td>'+esc(x.d)+'</td><td>'+esc(to12(x.t)||'--')+'</td><td>'+esc(x.f)+'</td><td>'+esc(x.n)+'</td><td class="ra"><button class="b" style="padding:3px 8px;font-size:12px" onclick="ETa('+x.id+')">Edit</button> <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'tasks\','+x.id+')">Del</button></td></tr>').join('')||'<tr><td colspan="5" style="color:var(--text-2);padding:12px 0">No delegated tasks logged yet</td></tr>';
+}
+
+window.SLead=async function(){
+  const n=document.getElementById('len').value,ph=document.getElementById('lep').value,em=document.getElementById('lee').value,p=document.getElementById('lepl').value,d=document.getElementById('led').value;
+  if(!n)return alert('Enter the lead\'s name');
+  if(!d)return alert('Select a date');
+  if(editing.lead){
+    const i=DATA.leads.findIndex(x=>x.id===editing.lead);
+    if(i>=0)DATA.leads[i]={n,ph,em,p,d,id:editing.lead};
+    editing.lead=null;setLeadEditUI();
+  }else{
+    DATA.leads.push({n,ph,em,p,d,id:Date.now()});
+  }
+  await sSet('leads',DATA.leads);
+  document.getElementById('len').value='';document.getElementById('lep').value='';document.getElementById('lee').value='';
+  RLe();alert('Lead saved');
+};
+window.ELead=function(id){
+  const e=DATA.leads.find(x=>x.id===id);if(!e)return;
+  document.getElementById('len').value=e.n;document.getElementById('lep').value=e.ph||'';document.getElementById('lee').value=e.em||'';document.getElementById('lepl').value=e.p;document.getElementById('led').value=e.d;
+  editing.lead=id;setLeadEditUI();T('le');window.scrollTo(0,0);
+};
+window.cancelLeadEdit=function(){editing.lead=null;setLeadEditUI();document.getElementById('len').value='';document.getElementById('lep').value='';document.getElementById('lee').value='';};
+function setLeadEditUI(){
+  const btn=document.getElementById('leBtn'),banner=document.getElementById('leadBanner');
+  if(editing.lead){btn.textContent='Update lead';banner.innerHTML='<div class="edit-banner">Editing an existing lead <button onclick="cancelLeadEdit()">Cancel</button></div>';}
+  else{btn.textContent='Save lead';banner.innerHTML='';}
+}
+function RLe(){
+  const v=DATA.leads.slice().sort((x,y)=>y.d.localeCompare(x.d));
+  document.getElementById('letb').innerHTML=v.map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+esc(x.ph||'--')+'</td><td>'+esc(x.em||'--')+'</td><td><span class="tg tgp">'+esc(x.p)+'</span></td><td>'+esc(x.d)+'</td><td class="ra"><button class="b" style="padding:3px 8px;font-size:12px" onclick="ELead('+x.id+')">Edit</button> <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'leads\','+x.id+')">Del</button></td></tr>').join('')||'<tr><td colspan="6" style="color:var(--text-2);padding:12px 0">No leads logged yet</td></tr>';
+  const monthRows=v.filter(x=>x.d.startsWith(Tm));
+  const st={};monthRows.forEach(x=>{st[x.p]=(st[x.p]||0)+1;});
+  document.getElementById('lestat').innerHTML=Object.entries(st).map(([p,c])=>'<div class="sc" style="min-width:130px"><div class="sv">'+c+'</div><div class="sl">'+esc(p)+'</div></div>').join('')||'<span style="color:var(--text-2)">No leads yet this month</span>';
+}
+window.DLead=function(mode){
+  let rows,fname;
+  if(mode==='day'){
+    const d=document.getElementById('leExDay').value;if(!d)return alert('Select a day');
+    rows=DATA.leads.filter(x=>x.d===d);fname='leads_'+d+'.xls';
+  }else{
+    const mo=document.getElementById('leExMo').value;if(!mo)return alert('Select a month');
+    rows=DATA.leads.filter(x=>x.d&&x.d.startsWith(mo));fname='leads_'+mo+'.xls';
+  }
+  if(!rows.length)return alert('No leads found for that period');
+  const r=[['Name','Phone','Email','Platform','Date']];
+  rows.sort((a,b)=>a.d.localeCompare(b.d)).forEach(x=>r.push([x.n,x.ph||'',x.em||'',x.p,x.d]));
+  DB(XL(r,'Leads'),fname,'application/vnd.ms-excel');
+};
+
+window.DI=async function(ds,id){
+  if(!confirm('Delete this entry?'))return;
+  DATA[ds]=DATA[ds].filter(x=>x.id!==id);
+  await sSet(ds,DATA[ds]);
+  if(ds==='attendance'||ds==='leaves'||ds==='workreports')RE();
+  if(ds==='engagement')RG();
+  if(ds==='creation')RCr();
+  if(ds==='posts')RP();
+  if(ds==='tasks')RTa();
+  if(ds==='leads')RLe();
+  RD();
+};
+
+function RD(){
+  const a=DATA.attendance.find(x=>x.d===Td);
+  document.getElementById('dl').textContent=a&&a.li?to12(a.li):'--';
+  document.getElementById('do').textContent=a&&a.lo?to12(a.lo):'--';
+  const wr=DATA.workreports.filter(x=>x.d===Td);
+  document.getElementById('dr').textContent=wr.length;
+  const cr=DATA.creation.filter(x=>x.d===Td).reduce((s,x)=>s+x.c,0);
+  document.getElementById('dp').textContent=cr;
+  const en=DATA.engagement.filter(x=>x.d===Td);
+  document.getElementById('dc').textContent=en.reduce((s,x)=>s+x.c,0);
+  document.getElementById('dm').textContent=en.reduce((s,x)=>s+x.m,0);
+  let it=[];
+  if(a&&a.li)it.push({t:to12(a.li),l:'Logged in'});
+  if(a&&a.lo)it.push({t:to12(a.lo),l:'Logged out'});
+  wr.forEach(r=>{Object.keys(WR_LABELS).forEach(k=>{if(r[k])it.push({t:WR_LABELS[k],l:r[k].slice(0,50)+(r[k].length>50?'...':'')});});});
+  en.forEach(e=>{if(e.c||e.m||e.r)it.push({t:'--',l:e.p+' — '+e.c+' comments, '+e.m+' DMs, '+(e.r||0)+' reach'});});
+  DATA.creation.filter(x=>x.d===Td).forEach(c=>it.push({t:'--',l:'Created '+c.c+'x '+c.t}));
+  DATA.tasks.filter(x=>x.d===Td).forEach(x=>it.push({t:x.t?to12(x.t):'--',l:'Task from '+x.f+': '+x.n}));
+  DATA.leads.filter(x=>x.d===Td).forEach(x=>it.push({t:'--',l:'New lead ('+x.p+'): '+x.n}));
+  document.getElementById('dtl').innerHTML=it.length?it.map(i=>'<div class="timeline-item"><span class="timeline-time">'+esc(i.t)+'</span><span class="timeline-text">'+esc(i.l)+'</span></div>').join(''):'<div class="empty">No activity yet today.</div>';
+  renderGoalBlock('dgoal',Tm,true);
+}
+
+function RE(){
+  const a=DATA.attendance.slice().sort((x,y)=>y.d.localeCompare(x.d)),lv=DATA.leaves.slice().sort((x,y)=>y.d.localeCompare(x.d)),wr=DATA.workreports.slice().sort((x,y)=>y.d.localeCompare(x.d));
+  const ad=[...new Set([...a.map(x=>x.d),...lv.map(x=>x.d),...wr.map(x=>x.d)])].sort((x,y)=>y.localeCompare(x));
+  document.getElementById('etb').innerHTML=ad.slice(0,30).map(d=>{
+    const aa=a.find(x=>x.d===d),ll=lv.filter(x=>x.d===d),ww=wr.find(x=>x.d===d);
+    let st=ll.length?ll.map(x=>x.t==='late'?'Late':x.t==='leave'?'Leave':'College').join(', '):'';
+    if(!st)st=(aa&&aa.li&&aa.lo?'Present':aa&&aa.li?'Working':'--');
+    const sc=st==='Present'?'tgg':st==='Working'?'tgb':st.includes('Leave')||st.includes('College')?'tgr':st==='Late'?'tgo':'tg';
+    const notes=[ww?'Work report logged':'',ll.length?ll.map(x=>esc(x.r||x.t)).join('; '):''].filter(Boolean).join(' · ');
+    const editBtn=ll.length?ll.map(x=>'<button class="b" style="padding:3px 8px;font-size:12px" onclick="EL('+x.id+')">Edit leave</button>').join(' '):'';
+    return '<tr><td>'+esc(d)+'</td><td>'+esc(aa&&aa.li?to12(aa.li):'--')+'</td><td>'+esc(aa&&aa.lo?to12(aa.lo):'--')+'</td><td><span class="tg '+sc+'">'+esc(st)+'</span></td><td>'+notes+'</td><td class="ra">'+editBtn+' <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'attendance\','+(aa?aa.id:'')+')">Del</button></td></tr>';
+  }).join('')||'<tr><td colspan="6" style="color:var(--text-2);padding:12px 0">No data yet</td></tr>';
+}
+
+function RG(){
+  const v=DATA.engagement.slice().sort((x,y)=>y.d.localeCompare(x.d));
+  document.getElementById('gtb').innerHTML=v.slice(0,50).map(e=>'<tr><td>'+esc(e.d)+'</td><td><span class="tg">'+esc(e.p)+'</span></td><td>'+e.c+'</td><td>'+e.m+'</td><td>'+(e.r||0)+'</td><td style="font-weight:600">'+e.tot+'</td><td class="ra"><button class="b" style="padding:3px 8px;font-size:12px" onclick="EG(\''+e.d+'\',\''+e.p.replace(/'/g,"\\'")+'\')">Edit</button> <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'engagement\','+e.id+')">Del</button></td></tr>').join('')||'<tr><td colspan="7" style="color:var(--text-2);padding:12px 0">No engagement data yet</td></tr>';
+  const monthRows=v.filter(x=>x.d.startsWith(Tm));
+  const st={};monthRows.forEach(e=>{if(!st[e.p])st[e.p]={c:0,m:0,r:0};st[e.p].c+=e.c;st[e.p].m+=e.m;st[e.p].r+=(e.r||0);});
+  document.getElementById('gstat').innerHTML=Object.entries(st).map(([p,s])=>'<div class="sc" style="min-width:150px"><div class="sv">'+(s.c+s.m)+'</div><div class="sl">'+esc(p)+' replies</div><div style="font-size:12px;color:var(--text-2);margin-top:4px">'+s.c+' comments · '+s.m+' DMs<br>'+s.r+' reach</div></div>').join('')||'<span style="color:var(--text-2)">No data</span>';
+  drawGChart(st);
+}
+window.EG=function(d,p){document.getElementById('gd').value=d;document.getElementById('gp').value=p;const e=DATA.engagement.find(x=>x.d===d&&x.p===p);if(e){document.getElementById('gc').value=e.c;document.getElementById('gm').value=e.m;document.getElementById('gr').value=e.r||0;}T('g');window.scrollTo(0,0);};
+
+function drawGChart(st){
+  const ctx=document.getElementById('gchart');if(!ctx||typeof Chart==='undefined')return;
+  const labels=Object.keys(st);
+  const text=cssVar('--text-2')||'#6e6e73',grid=cssVar('--border-soft')||'#f0f0f0';
+  if(charts.g)charts.g.destroy();
+  charts.g=new Chart(ctx,{data:{labels,datasets:[
+    {type:'bar',label:'Comments',data:labels.map(p=>st[p].c),backgroundColor:cssVar('--blue')||'#0071e3',stack:'replies',yAxisID:'y'},
+    {type:'bar',label:'DMs',data:labels.map(p=>st[p].m),backgroundColor:cssVar('--green')||'#2e7d32',stack:'replies',yAxisID:'y'},
+    {type:'line',label:'Reach',data:labels.map(p=>st[p].r),borderColor:cssVar('--orange')||'#ef6c00',backgroundColor:cssVar('--orange')||'#ef6c00',yAxisID:'y1',tension:.3}
+  ]},options:{responsive:true,maintainAspectRatio:false,scales:{
+    x:{stacked:true,ticks:{color:text},grid:{color:grid}},
+    y:{stacked:true,position:'left',ticks:{color:text},grid:{color:grid},title:{display:true,text:'Replies',color:text}},
+    y1:{position:'right',ticks:{color:text},grid:{display:false},title:{display:true,text:'Reach',color:text}}
+  },plugins:{legend:{labels:{color:text}}}}});
+}
+
+function RCr(){
+  const v=DATA.creation.slice().sort((x,y)=>y.d.localeCompare(x.d));
+  document.getElementById('ctb').innerHTML=v.slice(0,50).map(c=>'<tr><td>'+esc(c.d)+'</td><td><span class="tg tgb">'+esc(c.t)+'</span></td><td>'+c.c+'</td><td>'+esc(c.n||'--')+'</td><td class="ra"><button class="b" style="padding:3px 8px;font-size:12px" onclick="EC('+c.id+')">Edit</button> <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'creation\','+c.id+')">Del</button></td></tr>').join('')||'<tr><td colspan="5" style="color:var(--text-2);padding:12px 0">No creations yet</td></tr>';
+  const su={};v.forEach(c=>su[c.t]=(su[c.t]||0)+c.c);
+  document.getElementById('csum').innerHTML=Object.entries(su).map(([t,c])=>'<div class="sc"><div class="sv">'+c+'</div><div class="sl">'+esc(t)+'</div></div>').join('')||'<div style="color:var(--text-2)">No data</div>';
+  drawCChart(su);
+}
+function drawCChart(su){
+  const ctx=document.getElementById('cchart');if(!ctx||typeof Chart==='undefined')return;
+  const labels=Object.keys(su);
+  const text=cssVar('--text-2')||'#6e6e73';
+  const palette=[cssVar('--blue'),cssVar('--green'),cssVar('--orange'),cssVar('--red'),cssVar('--accent'),cssVar('--purple')];
+  if(charts.c)charts.c.destroy();
+  charts.c=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data:labels.map(l=>su[l]),backgroundColor:labels.map((_,i)=>palette[i%palette.length])}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:text}}}}});
+}
+
+function RP(){
+  const v=DATA.posts.slice().sort((x,y)=>y.d.localeCompare(x.d));
+  document.getElementById('ptb').innerHTML=v.slice(0,50).map(p=>'<tr><td>'+esc(p.d)+'</td><td>'+esc(p.t?to12(p.t):'--')+'</td><td><span class="tg">'+esc(p.p)+'</span></td><td><span class="tg">'+esc(p.ty)+'</span></td><td>'+esc(p.c||'--')+'</td><td class="ra"><button class="b" style="padding:3px 8px;font-size:12px" onclick="EP('+p.id+')">Edit</button> <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'posts\','+p.id+')">Del</button></td></tr>').join('')||'<tr><td colspan="6" style="color:var(--text-2);padding:12px 0">No posts yet</td></tr>';
+  const byP={};v.forEach(p=>byP[p.p]=(byP[p.p]||0)+1);
+  drawPChart(byP);
+}
+function drawPChart(byP){
+  const ctx=document.getElementById('pchart');if(!ctx||typeof Chart==='undefined')return;
+  const labels=Object.keys(byP);
+  const text=cssVar('--text-2')||'#6e6e73',grid=cssVar('--border-soft')||'#f0f0f0';
+  if(charts.p)charts.p.destroy();
+  charts.p=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Posts',data:labels.map(l=>byP[l]),backgroundColor:cssVar('--blue')||'#0071e3'}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{color:text},grid:{color:grid}},y:{ticks:{color:text,precision:0},grid:{color:grid}}},plugins:{legend:{display:false}}}});
+}
+
+window.SGoal=async function(){
+  const mo=document.getElementById('gomo').value;if(!mo)return alert('Select a month');
+  GOALS[mo]={posts:parseInt(document.getElementById('gopo').value)||0,engagement:parseInt(document.getElementById('goen').value)||0,creation:parseInt(document.getElementById('gocr').value)||0};
+  await sSet('goals',GOALS);
+  RGoal();alert('Goals saved for '+mo);
+};
+function monthActuals(mo){
+  return {
+    posts:DATA.posts.filter(p=>p.d&&p.d.startsWith(mo)).length,
+    engagement:DATA.engagement.filter(e=>e.d&&e.d.startsWith(mo)).reduce((s,e)=>s+e.c+e.m,0),
+    creation:DATA.creation.filter(c=>c.d&&c.d.startsWith(mo)).reduce((s,c)=>s+c.c,0)
+  };
+}
+function progressBar(label,actual,target){
+  const pct=target>0?Math.round(actual/target*100):(actual>0?100:0);
+  const cls=pct>=100?'over':'';
+  return '<div class="progress-wrap"><div class="progress-head"><span>'+esc(label)+'</span><span>'+actual+' / '+(target||'—')+(target>0?' ('+pct+'%)':'')+'</span></div><div class="progress-bar"><div class="progress-fill '+cls+'" style="width:'+Math.min(pct,100)+'%"></div></div></div>';
+}
+function renderGoalBlock(elId,mo,compact){
+  const target=GOALS[mo];
+  const el=document.getElementById(elId);if(!el)return;
+  if(!target){el.innerHTML='<div class="empty">No goals set for '+esc(mo)+' yet.'+(compact?' <a href="#" onclick="T(\'go\');return false" style="color:var(--blue)">Set goals</a>':'')+'</div>';return;}
+  const a=monthActuals(mo);
+  el.innerHTML=progressBar('Posts',a.posts,target.posts)+progressBar('Engagement replies',a.engagement,target.engagement)+progressBar('Creation pieces',a.creation,target.creation);
+}
+function RGoal(){
+  const mo=document.getElementById('gomo').value||Tm;
+  const t=GOALS[mo];
+  document.getElementById('gopo').value=t?t.posts:'';
+  document.getElementById('goen').value=t?t.engagement:'';
+  document.getElementById('gocr').value=t?t.creation:'';
+  renderGoalBlock('goalProgress',mo,false);
+}
+
+function XL(rows,sn){
+  const E=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  let x='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#D9E1F2" ss:Pattern="Solid"/></Style></Styles><Worksheet ss:Name="'+sn+'"><Table>';
+  rows.forEach((r,ri)=>{x+='<Row'+(ri===0?' ss:StyleID="h"':'')+'>';r.forEach(c=>{x+='<Cell><Data ss:Type="String">'+E(c)+'</Data></Cell>';});x+='</Row>';});
+  x+='</Table></Worksheet></Workbook>';return x;
+}
+function DB(c,f,t){const b=new Blob([c],{type:t}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);}
+
+window.DX=function(ty){
+  const mo=ty==='att'?document.getElementById('oma').value:document.getElementById('omd').value;
+  if(!mo)return alert('Select a month');
+  if(ty==='att'){
+    const a=DATA.attendance.filter(x=>x.d&&x.d.startsWith(mo)).sort((x,y)=>x.d.localeCompare(y.d)),lv=DATA.leaves.filter(x=>x.d&&x.d.startsWith(mo)).sort((x,y)=>x.d.localeCompare(y.d));
+    const r=[['Date','Login','Logout','Status','Leave Type','Reason']];
+    const ad=[...new Set([...a.map(x=>x.d),...lv.map(x=>x.d)])].sort();
+    ad.forEach(d=>{const aa=a.find(x=>x.d===d),ll=lv.filter(x=>x.d===d);const st=ll.length?ll.map(x=>x.t).join(', '):(aa&&aa.li&&aa.lo?'Present':aa&&aa.li?'Working':'Absent');r.push([d,aa&&aa.li?to12(aa.li):'',aa&&aa.lo?to12(aa.lo):'',st,ll.map(x=>x.t).join(', ')||'',ll.map(x=>x.r).join('; ')||'']);});
+    DB(XL(r,'Attendance'),'attendance_'+mo+'.xls','application/vnd.ms-excel');
+  }else{
+    const wr=DATA.workreports.filter(x=>x.d&&x.d.startsWith(mo)).sort((x,y)=>x.d.localeCompare(y.d));
+    const r=[['Date','Day','12 PM','2 PM','4 PM','6 PM','Other']];
+    const dy=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],[y,m]=mo.split('-').map(Number),dim=new Date(y,m,0).getDate();
+    for(let d=1;d<=dim;d++){const ds=mo+'-'+String(d).padStart(2,'0'),dn=dy[new Date(y,m-1,d).getDay()],ww=wr.find(x=>x.d===ds);r.push([ds,dn,ww&&ww.r12||'',ww&&ww.r14||'',ww&&ww.r16||'',ww&&ww.r18||'',ww&&ww.rot||'']);}
+    DB(XL(r,'Daily'),'daily_'+mo+'.xls','application/vnd.ms-excel');
+  }
+};
+
+window.DC=function(ds){
+  const v=DATA[ds];if(!v.length)return alert('No data to export');
+  const h=Object.keys(v[0]).filter(k=>k!=='id');
+  const r=[h];v.forEach(row=>r.push(h.map(k=>row[k]||'')));
+  const csv=r.map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  DB(csv,ds+'_'+Tm+'.csv','text/csv');
+};
+
+window.RV=function(){
+  document.getElementById('gsearch').value='';
+  const ds=document.getElementById('dsd').value,mo=document.getElementById('dsm').value;
+  let v=DATA[ds];if(mo)v=v.filter(x=>x.d&&x.d.startsWith(mo));
+  if(!v.length){document.getElementById('dst').innerHTML='<thead><tr><th>No data</th></tr></thead><tbody></tbody>';return;}
+  const h=Object.keys(v[0]).filter(k=>k!=='id');
+  document.getElementById('dst').innerHTML='<thead><tr>'+h.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+v.slice(0,100).map(row=>'<tr>'+h.map(k=>'<td>'+esc(row[k])+'</td>').join('')+'</tr>').join('')+'</tbody>';
+};
+
+window.GS=function(){
+  const q=document.getElementById('gsearch').value.trim().toLowerCase();
+  if(!q){RV();return;}
+  const rows=[];
+  DS_KEYS.forEach(ds=>{
+    DATA[ds].forEach(item=>{
+      const text=Object.entries(item).filter(([k])=>k!=='id').map(([,v])=>v).join(' ').toLowerCase();
+      if(text.includes(q))rows.push({ds,item});
+    });
+  });
+  const wrap=document.getElementById('dst');
+  if(!rows.length){wrap.innerHTML='<thead><tr><th>No matches</th></tr></thead><tbody></tbody>';return;}
+  wrap.innerHTML='<thead><tr><th>Dataset</th><th>Date</th><th>Details</th></tr></thead><tbody>'+
+    rows.slice(0,100).map(r=>'<tr><td><span class="tg tgb">'+esc(r.ds)+'</span></td><td>'+esc(r.item.d||'--')+'</td><td>'+esc(Object.entries(r.item).filter(([k])=>k!=='id'&&k!=='d').map(([,v])=>v).join(' · '))+'</td></tr>').join('')+
+    '</tbody>';
+};
+
+window.RC=function(){
+  const ds=document.getElementById('cmd').value,m1=document.getElementById('cm1').value,m2=document.getElementById('cm2').value;
+  if(!m1||!m2)return alert('Select both months');
+  const v=DATA[ds];const f1=v.filter(x=>x.d&&x.d.startsWith(m1)),f2=v.filter(x=>x.d&&x.d.startsWith(m2));
+  let out='';
+  if(ds==='engagement'){
+    const s1={},s2={};f1.forEach(x=>{if(!s1[x.p])s1[x.p]={tot:0,r:0};s1[x.p].tot+=x.tot;s1[x.p].r+=(x.r||0);});f2.forEach(x=>{if(!s2[x.p])s2[x.p]={tot:0,r:0};s2[x.p].tot+=x.tot;s2[x.p].r+=(x.r||0);});
+    const pl=[...new Set([...Object.keys(s1),...Object.keys(s2)])];
+    const repRows=pl.map(p=>{const a=(s1[p]||{tot:0}).tot,b=(s2[p]||{tot:0}).tot,d=b-a;return '<tr><td>'+esc(p)+'</td><td>'+a+'</td><td>'+b+'</td><td style="color:'+(d>0?'var(--green)':d<0?'var(--red)':'var(--text-2)')+';font-weight:600">'+(d>0?'+':'')+d+'</td></tr>';}).join('');
+    const reachRows=pl.map(p=>{const a=(s1[p]||{r:0}).r,b=(s2[p]||{r:0}).r,d=b-a;return '<tr><td>'+esc(p)+'</td><td>'+a+'</td><td>'+b+'</td><td style="color:'+(d>0?'var(--green)':d<0?'var(--red)':'var(--text-2)')+';font-weight:600">'+(d>0?'+':'')+d+'</td></tr>';}).join('');
+    out='<div class="subhead">Engagement replies</div><div class="x"><table><thead><tr><th>Platform</th><th>'+esc(m1)+'</th><th>'+esc(m2)+'</th><th>Change</th></tr></thead><tbody>'+repRows+'</tbody></table></div>'+
+        '<div class="subhead">Account reach</div><div class="x"><table><thead><tr><th>Platform</th><th>'+esc(m1)+'</th><th>'+esc(m2)+'</th><th>Change</th></tr></thead><tbody>'+reachRows+'</tbody></table></div>';
+  }else if(ds==='creation'){
+    const s1={},s2={};f1.forEach(x=>{s1[x.t]=(s1[x.t]||0)+x.c;});f2.forEach(x=>{s2[x.t]=(s2[x.t]||0)+x.c;});
+    const tl=[...new Set([...Object.keys(s1),...Object.keys(s2)])];
+    const rows=tl.map(t=>{const a=s1[t]||0,b=s2[t]||0,d=b-a;return '<tr><td>'+esc(t)+'</td><td>'+a+'</td><td>'+b+'</td><td style="color:'+(d>0?'var(--green)':d<0?'var(--red)':'var(--text-2)')+';font-weight:600">'+(d>0?'+':'')+d+'</td></tr>';}).join('');
+    out='<div class="x"><table><thead><tr><th>Type</th><th>'+esc(m1)+'</th><th>'+esc(m2)+'</th><th>Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }else if(ds==='leads'){
+    const s1={},s2={};f1.forEach(x=>{s1[x.p]=(s1[x.p]||0)+1;});f2.forEach(x=>{s2[x.p]=(s2[x.p]||0)+1;});
+    const pl=[...new Set([...Object.keys(s1),...Object.keys(s2)])];
+    const rows=pl.map(p=>{const a=s1[p]||0,b=s2[p]||0,d=b-a;return '<tr><td>'+esc(p)+'</td><td>'+a+'</td><td>'+b+'</td><td style="color:'+(d>0?'var(--green)':d<0?'var(--red)':'var(--text-2)')+';font-weight:600">'+(d>0?'+':'')+d+'</td></tr>';}).join('');
+    out='<div class="x"><table><thead><tr><th>Platform</th><th>'+esc(m1)+'</th><th>'+esc(m2)+'</th><th>Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  }else{
+    out='<div class="x"><table><thead><tr><th>Metric</th><th>'+esc(m1)+'</th><th>'+esc(m2)+'</th><th>Change</th></tr></thead><tbody><tr><td>Total posts</td><td>'+f1.length+'</td><td>'+f2.length+'</td><td style="color:'+(f2.length>f1.length?'var(--green)':f2.length<f1.length?'var(--red)':'var(--text-2)')+';font-weight:600">'+(f2.length-f1.length>0?'+':'')+(f2.length-f1.length)+'</td></tr></tbody></table></div>';
+  }
+  document.getElementById('cres').innerHTML=out;
+};
+
+document.getElementById('gomo').addEventListener('change',RGoal);
+init();
+})();
+</script>
+</body>
+</html>
