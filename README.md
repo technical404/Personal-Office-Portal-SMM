@@ -119,7 +119,7 @@
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/<your-username>/Personal-Office-Portal-SMM.git
+   git clone https://github.com/technical404/Personal-Office-Portal-SMM.git
    cd Personal-Office-Portal-SMM
    ```
 
