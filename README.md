@@ -19,17 +19,7 @@
 
 ## 📸 Screenshots
 
-> Replace the placeholders below with actual screenshots of your portal.
-
-| Dashboard | Employee Panel | Engagement Analytics |
-|:---:|:---:|:---:|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Employee](docs/screenshots/employee.png) | ![Engagement](docs/screenshots/engagement.png) |
-| *Today's activity, quick actions & goals* | *Attendance, leaves & work reports* | *Platform-wise replies & reach charts* |
-
-| Creation Tracker | Post Calendar | Lead Management |
-|:---:|:---:|:---:|
-| ![Creation](docs/screenshots/creation.png) | ![Posts](docs/screenshots/posts.png) | ![Leads](docs/screenshots/leads.png) |
-| *Design output summary by type* | *Scheduled posts across platforms* | *Lead capture & export by month* |
+> Screenshots are not included yet. Add images under `docs/screenshots/` and reference them here.
 
 ---
 
@@ -129,19 +119,19 @@
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/Personal-Office-Portal-SMM.git
+   git clone https://github.com/technical404/Personal-Office-Portal-SMM.git
    cd Personal-Office-Portal-SMM
    ```
 
 2. **Open in browser**
    ```bash
    # Simply open the file directly
-   open smm3.html        # macOS
-   start smm3.html       # Windows
-   xdg-open smm3.html    # Linux
+   open index.html        # macOS
+   start index.html       # Windows
+   xdg-open index.html    # Linux
    ```
 
-   *Or* drag `smm3.html` into any browser window.
+   *Or* drag `index.html` into any browser window.
 
 3. **Optional: Host it live**
    ```bash
@@ -151,7 +141,11 @@
    # Using Node.js (npx serve)
    npx serve .
    ```
-   Then visit `http://localhost:8000/smm3.html`
+   Then visit `http://localhost:8000/index.html`
+
+   > **File sync note:** Optional file-backed persistence (auto-save to a chosen `portal-data.json`) requires serving the app over `http://localhost` (e.g. `python -m http.server 8000`) in Chrome/Edge. Opening `index.html` via `file://` disables file sync; browser storage and JSON export/import still work.
+   >
+   > **Import / open safety:** When a JSON backup or data file already contains records, the app shows a preview with per-dataset counts and asks you to **Merge** (keep both; existing records win on id clashes and the current theme stays), **Replace** (use the incoming file exactly), or **Cancel**. Files from a newer app version are refused; an empty file only replaces existing data after confirmation; on startup an older file never silently replaces newer browser data.
 
 ---
 
@@ -172,7 +166,7 @@
 
 ```
 Personal-Office-Portal-SMM/
-├── smm3.html              # Main application (single-file)
+├── index.html             # Main application (single-file)
 ├── README.md              # You are here
 ├── LICENSE                # MIT License
 └── docs/
@@ -188,7 +182,7 @@ Personal-Office-Portal-SMM/
         └── datastore.png
 ```
 
-> **Note:** This is a **single-page application** contained entirely in `smm3.html`. No external assets besides the Chart.js CDN are required.
+> **Note:** This is a **single-page application** contained entirely in `index.html`. No external assets besides the Chart.js CDN are required.
 
 ---
 

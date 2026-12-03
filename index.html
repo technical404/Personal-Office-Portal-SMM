@@ -214,7 +214,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
     <div class="c">
       <div class="t">4-time work report (12pm, 2pm, 4pm, 6pm)</div>
       <div class="form-grid">
-        <div><span class="z">Date</span><input type="date" id="rd"></div>
+        <div><span class="z">Date</span><input type="date" id="rd" onchange="loadWR()"></div>
         <div><span class="z">12 PM report</span><textarea id="r12" rows="2" placeholder="What you did at 12pm..."></textarea></div>
         <div><span class="z">2 PM report</span><textarea id="r14" rows="2" placeholder="What you did at 2pm..."></textarea></div>
         <div><span class="z">4 PM report</span><textarea id="r16" rows="2" placeholder="What you did at 4pm..."></textarea></div>
@@ -410,6 +410,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
   <div id="ts" class="h">
     <div class="section-header">Data store & comparison</div>
     <div class="c">
+      <div class="t">Data file (auto-save &amp; restore)</div>
+      <p id="fileStatus" style="font-size:13px;color:var(--text-2);margin-bottom:10px">Checking…</p>
+      <div class="btn-row">
+        <button class="b bp" id="fileCreateBtn" onclick="pickFile(true)">Create data file</button>
+        <button class="b" id="fileOpenBtn" onclick="pickFile(false)">Open data file</button>
+        <button class="b" id="fileReconnectBtn" onclick="reconnectFile()" style="display:none">Reconnect</button>
+        <button class="b" id="fileSaveBtn" onclick="flushSave()">Save now</button>
+        <button class="b" onclick="exportBackup()">Export backup</button>
+        <label class="b" style="display:inline-block;cursor:pointer">Import backup<input type="file" id="importFile" accept="application/json,.json" onchange="importBackup(this)" style="display:none"></label>
+      </div>
+      <p style="font-size:12px;color:var(--text-2);margin-top:8px">File sync needs Chrome/Edge and a localhost/https address. Data is also mirrored in this browser as a fallback.</p>
+    </div>
+    <div class="c">
       <div class="t">View stored data</div>
       <div class="form-grid">
         <div style="grid-column:1/-1"><span class="z">Search all data</span><input type="text" id="gsearch" placeholder="Search across every dataset..." oninput="GS()"></div>
@@ -419,7 +432,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       <div class="x" style="max-height:340px;overflow-y:auto;margin-top:12px">
         <table id="dst"><thead><tr><th>Select a dataset to view</th></tr></thead><tbody></tbody></table>
       </div>
-      <button class="b" onclick="DC(document.getElementById('dsd').value)" style="margin-top:10px">Download this CSV</button>
+      <button class="b" onclick="DC(document.getElementById('dsd').value,document.getElementById('dsm').value)" style="margin-top:10px">Download this CSV</button>
     </div>
     <div class="c">
       <div class="t">Month-to-month comparison</div>
@@ -433,11 +446,27 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
     </div>
   </div>
 </main>
+<div id="mergeModal" role="dialog" aria-modal="true" aria-labelledby="mergeTitle"
+     style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+    <div id="mergeTitle" style="font-size:18px;font-weight:700;margin-bottom:6px">Incoming data</div>
+    <p id="mergeSub" style="font-size:13px;color:var(--text-2);margin-bottom:12px"></p>
+    <div class="x" style="margin-bottom:14px">
+      <table id="mergeTable"><thead><tr><th>Dataset</th><th>Current</th><th>Incoming</th><th>New</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="btn-row" style="justify-content:flex-end">
+      <button class="b" onclick="cancelMerge()">Cancel</button>
+      <button class="b" onclick="applyMerge('merge')">Merge (keep both)</button>
+      <button class="b bp" onclick="applyMerge('replace')">Replace all</button>
+    </div>
+  </div>
+</div>
 </div>
 
 <script>
 (function(){
-const Td=new Date().toISOString().split('T')[0],Tm=Td.slice(0,7);
+const _now=new Date(),_isoLocal=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const Td=_isoLocal(_now),Tm=Td.slice(0,7);
 const DS_KEYS=['attendance','leaves','workreports','engagement','creation','posts','tasks','leads'];
 const DATA={attendance:[],leaves:[],workreports:[],engagement:[],creation:[],posts:[],tasks:[],leads:[]};
 let GOALS={};
@@ -458,11 +487,281 @@ function to12(t){
 }
 
 async function sGet(key,def){
-  try{const r=await window.storage.get(key,false);return r&&r.value?JSON.parse(r.value):def;}catch(e){return def;}
+  try{const v=localStorage.getItem('smm_'+key);return v?JSON.parse(v):def;}catch(e){return def;}
 }
 async function sSet(key,val){
-  try{const r=await window.storage.set(key,JSON.stringify(val),false);return !!r;}catch(e){console.error('Storage save failed for',key,e);return false;}
+  scheduleFileSave();
+  try{
+    localStorage.setItem('smm_'+key,JSON.stringify(val));
+    localStorage.setItem('smm_updatedAt',new Date().toISOString());
+    return true;
+  }catch(e){console.error('Storage save failed for',key,e);return false;}
 }
+
+/* ===================== FILE SYNC (File System Access API) ===================== */
+const IDB_NAME='smm-portal',IDB_STORE='kv',HANDLE_KEY='dataFile';
+const STATE_VERSION=1;
+const JSON_TYPES=[{description:'JSON data',accept:{'application/json':['.json']}}];
+const FSA_OK=window.isSecureContext&&'showSaveFilePicker' in window&&'showOpenFilePicker' in window;
+
+let fileHandle=null,fileConnected=false,fileSaving=false,filePending=false,saveTimer=null;
+
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(IDB_STORE))r.result.createObjectStore(IDB_STORE);};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);
+  });
+}
+async function idbGet(k){
+  const db=await idbOpen();
+  return new Promise((res,rej)=>{const t=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error);});
+}
+async function idbSet(k,v){
+  const db=await idbOpen();
+  return new Promise((res,rej)=>{const t=db.transaction(IDB_STORE,'readwrite').objectStore(IDB_STORE).put(v,k);t.onsuccess=()=>res();t.onerror=()=>rej(t.error);});
+}
+
+function collectState(){
+  const data={};DS_KEYS.forEach(k=>data[k]=DATA[k]);
+  return {version:STATE_VERSION,updatedAt:new Date().toISOString(),theme:THEME,goals:GOALS,data};
+}
+function localUpdatedAt(){return localStorage.getItem('smm_updatedAt')||'';}
+function validateState(o){
+  if(!o||typeof o!=='object'||!o.data||typeof o.data!=='object')throw new Error('Invalid data file');
+  return o;
+}
+function applyState(o){
+  validateState(o);
+  DS_KEYS.forEach(k=>{DATA[k]=Array.isArray(o.data[k])?o.data[k]:[];});
+  GOALS=(o.goals&&typeof o.goals==='object')?o.goals:{};
+  if(o.theme==='light'||o.theme==='dark')applyTheme(o.theme,false);
+  try{
+    DS_KEYS.forEach(k=>localStorage.setItem('smm_'+k,JSON.stringify(DATA[k])));
+    localStorage.setItem('smm_goals',JSON.stringify(GOALS));
+    localStorage.setItem('smm_theme',THEME);
+    localStorage.setItem('smm_updatedAt',new Date().toISOString());
+  }catch(e){}
+  const active=document.querySelector('#P .n.a');
+  if(active)window.T(active.dataset.t);
+  if(document.getElementById('rd'))window.loadWR();
+}
+
+/* ---------------- Merge-safety layer ---------------- */
+let _idSeq=0;
+function uid(){
+  // Numeric ids keep the app's inline onclick handlers (ETa(id), DI('tasks',id)) valid.
+  return Date.now()*1000+(_idSeq++%1000);
+}
+function dsNewCount(ds,incoming){
+  const list=Array.isArray(incoming.data[ds])?incoming.data[ds]:[];
+  const curIds=new Set((DATA[ds]||[]).map(r=>String(r&&r.id)));
+  return list.filter(r=>r&&typeof r==='object'&&!curIds.has(String(r.id))).length;
+}
+
+let _pendingIngest=null;
+function previewIngest(incoming,label){
+  return new Promise(resolve=>{
+    const rows=DS_KEYS.map(ds=>{
+      const cur=(DATA[ds]||[]).length,inc=Array.isArray(incoming.data[ds])?incoming.data[ds].length:0,add=dsNewCount(ds,incoming);
+      return '<tr><td>'+esc(ds)+'</td><td>'+cur+'</td><td>'+inc+'</td>'+
+             '<td style="font-weight:600;color:'+(add?'var(--green)':'var(--text-2)')+'">'+(add?'+'+add:'0')+'</td></tr>';
+    }).join('');
+    const lt=localUpdatedAt(),ft=incoming.updatedAt||'unknown';
+    const older=lt&&incoming.updatedAt&&incoming.updatedAt<lt;
+    document.getElementById('mergeTitle').textContent='Incoming data: '+label;
+    document.getElementById('mergeSub').innerHTML=
+      (older?'<span style="color:var(--red);font-weight:600">The file looks older than this browser\'s data.</span><br>':'')+
+      'This browser: '+esc(lt||'unknown')+' · Incoming: '+esc(ft);
+    document.getElementById('mergeTable').innerHTML=
+      '<thead><tr><th>Dataset</th><th>Current</th><th>Incoming</th><th>New</th></tr></thead><tbody>'+rows+'</tbody>';
+    document.getElementById('mergeModal').style.display='flex';
+    _pendingIngest={incoming,label,resolve};
+  });
+}
+function closeIngest(){const m=document.getElementById('mergeModal');if(m)m.style.display='none';_pendingIngest=null;}
+window.cancelMerge=function(){const p=_pendingIngest;closeIngest();if(p)p.resolve('cancel');};
+window.applyMerge=function(mode){const p=_pendingIngest;closeIngest();if(p)p.resolve(mode);};
+
+function mergeStates(cur,incoming){
+  const data={};
+  DS_KEYS.forEach(ds=>{
+    const map=new Map();
+    (Array.isArray(cur.data[ds])?cur.data[ds]:[]).forEach(r=>map.set(String(r&&r.id),r)); // current wins on clash
+    (Array.isArray(incoming.data[ds])?incoming.data[ds]:[]).forEach(r=>{
+      if(!r||typeof r!=='object')return;
+      if(!r.id)r.id=uid();
+      const id=String(r.id);
+      if(!map.has(id))map.set(id,r);                                  // add only new ids
+    });
+    data[ds]=[...map.values()];
+  });
+  return {
+    version:STATE_VERSION,updatedAt:new Date().toISOString(),
+    theme:cur.theme,
+    goals:Object.assign({},incoming.goals||{},cur.goals||{}),        // current wins
+    data
+  };
+}
+
+async function ingestState(incoming,label,saveNow=true){
+  validateState(incoming);
+  if(typeof incoming.version==='number'&&incoming.version>STATE_VERSION)
+    throw new Error('This file is from a newer app version');
+  const hasIn=DS_KEYS.some(ds=>Array.isArray(incoming.data[ds])&&incoming.data[ds].length);
+  const hasCur=DS_KEYS.some(ds=>(DATA[ds]||[]).length);
+  let mode='replace';
+  if(hasIn&&hasCur){
+    mode=await previewIngest(incoming,label);
+    if(mode==='cancel')return {mode:'cancel'};
+  }else if(!hasIn&&hasCur){
+    if(!confirm('The selected file has no records. Keep this browser\'s current data?'))return {mode:'cancel'};
+    mode='replace';
+  }
+  if(mode==='merge')applyState(mergeStates(collectState(),incoming));
+  else applyState(incoming);
+  if(saveNow)scheduleFileSave();
+  return {mode};
+}
+/* ---------------- end merge-safety layer ---------------- */
+
+function setFileStatus(msg,ok){
+  const el=document.getElementById('fileStatus');
+  if(el){el.textContent=msg;el.style.color=ok?'var(--green)':'var(--text-2)';}
+  const rc=document.getElementById('fileReconnectBtn');
+  if(rc)rc.style.display=(fileHandle&&!fileConnected)?'':'none';
+}
+function initFileUI(){
+  if(!FSA_OK){
+    setFileStatus('File sync unavailable here (needs Chrome/Edge on localhost or https). Using browser storage — export backups regularly.',false);
+    ['fileCreateBtn','fileOpenBtn','fileReconnectBtn','fileSaveBtn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
+  }else{
+    const rc=document.getElementById('fileReconnectBtn');if(rc)rc.style.display='none';
+  }
+}
+
+async function ensurePermission(h,request){
+  if(!h.queryPermission)return true;
+  let p=await h.queryPermission({mode:'readwrite'});
+  if(p==='granted')return true;
+  if(request)p=await h.requestPermission({mode:'readwrite'});
+  return p==='granted';
+}
+async function readHandle(h){
+  const f=await h.getFile();
+  const txt=await f.text();
+  if(!txt.trim())return null;
+  return JSON.parse(txt);
+}
+async function flushSave(){
+  if(!fileHandle||!fileConnected)return;
+  if(fileSaving){filePending=true;return;}
+  fileSaving=true;
+  try{
+    const w=await fileHandle.createWritable();
+    await w.write(JSON.stringify(collectState(),null,2));
+    await w.close();
+    setFileStatus('Saved to '+fileHandle.name,true);
+  }catch(e){console.error('File save failed',e);setFileStatus('File save failed: '+e.message,false);}
+  finally{fileSaving=false;if(filePending){filePending=false;flushSave();}}
+}
+function scheduleFileSave(){
+  if(!fileConnected||!fileHandle)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(flushSave,400);
+}
+
+window.pickFile=async function(create){
+  if(!FSA_OK){alert('File sync needs Chrome/Edge and a localhost or https address.');return;}
+  try{
+    let h;
+    if(create){h=await window.showSaveFilePicker({suggestedName:'portal-data.json',types:JSON_TYPES});}
+    else{h=(await window.showOpenFilePicker({types:JSON_TYPES,multiple:false}))[0];}
+    const ok=await ensurePermission(h,true);
+    if(!ok){setFileStatus('Permission denied',false);return;}
+    if(create){
+      fileHandle=h;
+      await idbSet(HANDLE_KEY,h);
+      fileConnected=true;
+      await flushSave();
+    }else{
+      // Read and decide before switching the active file, so Cancel leaves the current connection untouched.
+      const inc=await readHandle(h);
+      if(inc){
+        const r=await ingestState(inc,'file: '+h.name,false);
+        if(r.mode==='cancel'){setFileStatus('Open cancelled — current data unchanged.',false);return;}
+      }
+      fileHandle=h;
+      await idbSet(HANDLE_KEY,h);
+      fileConnected=true;
+      await flushSave();
+    }
+    setFileStatus('Connected: '+h.name,true);
+  }catch(e){
+    if(e&&e.name!=='AbortError'){console.error(e);alert('Could not open data file: '+e.message);}
+  }
+};
+window.reconnectFile=async function(){
+  if(!fileHandle)return;
+  const ok=await ensurePermission(fileHandle,true);
+  if(!ok){setFileStatus('Permission denied',false);return;}
+  try{
+    const inc=await readHandle(fileHandle);
+    let res=null;
+    if(inc)res=await ingestState(inc,'file: '+fileHandle.name);
+    fileConnected=true;
+    if(res&&res.mode!=='cancel')await flushSave();
+    setFileStatus('Connected: '+fileHandle.name,true);
+  }catch(e){
+    console.error(e);
+    setFileStatus(/newer app version/.test(e.message)?'Data file is from a newer app version — not loaded.':'File unavailable — click Open data file',false);
+  }
+};
+window.flushSave=flushSave;
+
+window.exportBackup=function(){
+  const blob=new Blob([JSON.stringify(collectState(),null,2)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='portal-backup-'+Td+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+};
+window.importBackup=function(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  f.text().then(async txt=>{
+    try{
+      const r=await ingestState(JSON.parse(txt),'backup file');
+      if(r.mode==='merge')alert('Backup merged');
+      else if(r.mode==='replace')alert('Backup imported (replaced)');
+    }catch(e){alert('Invalid backup file: '+e.message);}
+  }).finally(()=>{input.value='';});
+};
+
+async function restoreFile(){
+  if(!FSA_OK)return;
+  try{
+    const h=await idbGet(HANDLE_KEY);
+    if(!h){setFileStatus('No data file connected. Create or open one to enable auto-save.',false);return;}
+    fileHandle=h;
+    const p=await h.queryPermission({mode:'readwrite'});
+    if(p!=='granted'){setFileStatus('Data file remembered: '+h.name+' — click Reconnect to resume.',false);return;}
+    const inc=await readHandle(h);
+    let res=null;
+    if(inc){
+      const lt=localUpdatedAt(),ft=inc.updatedAt||'';
+      if(!lt||!ft||ft>=lt){                                // same/newer: silent
+        if(typeof inc.version==='number'&&inc.version>STATE_VERSION)throw new Error('This file is from a newer app version');
+        applyState(inc);
+      }
+      else res=await ingestState(inc,'file (older than this browser)');
+    }
+    fileConnected=true;
+    if(res&&res.mode!=='cancel')await flushSave();
+    setFileStatus('Connected: '+h.name,true);
+  }catch(e){
+    console.error(e);
+    setFileStatus(/newer app version/.test(e.message)?'Data file is from a newer app version — not loaded.':'Remembered file unavailable — reconnect or re-open.',false);
+  }
+}
+/* =================== END FILE SYNC =================== */
 
 function cssVar(name){return getComputedStyle(document.getElementById('P')).getPropertyValue(name).trim();}
 
@@ -472,11 +771,14 @@ async function init(){
   GOALS=await sGet('goals',{});
   THEME=await sGet('theme','light');
   applyTheme(THEME,false);
+  initFileUI();
+  await restoreFile();
   ['ed','ld','rd','gd','cd','pd','dsm','oma','omd','cm1','cm2','gomo','tad','led','leExDay','leExMo'].forEach(id=>{
     const e=document.getElementById(id);if(!e)return;
     if(id==='dsm'||id==='oma'||id==='omd'||id==='cm1'||id==='cm2'||id==='gomo'||id==='leExMo')e.value=Tm;
     else e.value=Td;
   });
+  window.loadWR();
   document.getElementById('loadOverlay').remove();
   RD();
 }
@@ -548,13 +850,17 @@ function setLeaveEditUI(){
   else{btn.textContent='Save leave entry';banner.innerHTML='';}
 }
 
+window.loadWR=function(){
+  const d=document.getElementById('rd').value;
+  const w=DATA.workreports.find(x=>x.d===d)||{};
+  ['r12','r14','r16','r18','rot'].forEach(k=>{document.getElementById(k).value=w[k]||'';});
+};
 window.SWR=async function(){
   const d=document.getElementById('rd').value;if(!d)return alert('Select a date');
   const i=DATA.workreports.findIndex(x=>x.d===d);
   const r={d,r12:document.getElementById('r12').value,r14:document.getElementById('r14').value,r16:document.getElementById('r16').value,r18:document.getElementById('r18').value,rot:document.getElementById('rot').value,id:i>=0?DATA.workreports[i].id:Date.now()};
   if(i>=0)DATA.workreports[i]=r;else DATA.workreports.push(r);
   await sSet('workreports',DATA.workreports);
-  ['r12','r14','r16','r18','rot'].forEach(id=>document.getElementById(id).value='');
   RE();alert('Work report saved');
 };
 
@@ -718,7 +1024,8 @@ function RD(){
   document.getElementById('dl').textContent=a&&a.li?to12(a.li):'--';
   document.getElementById('do').textContent=a&&a.lo?to12(a.lo):'--';
   const wr=DATA.workreports.filter(x=>x.d===Td);
-  document.getElementById('dr').textContent=wr.length;
+  const wrFilled=wr.reduce((s,r)=>s+['r12','r14','r16','r18','rot'].filter(k=>r[k]&&String(r[k]).trim()).length,0);
+  document.getElementById('dr').textContent=wrFilled;
   const cr=DATA.creation.filter(x=>x.d===Td).reduce((s,x)=>s+x.c,0);
   document.getElementById('dp').textContent=cr;
   const en=DATA.engagement.filter(x=>x.d===Td);
@@ -745,8 +1052,9 @@ function RE(){
     if(!st)st=(aa&&aa.li&&aa.lo?'Present':aa&&aa.li?'Working':'--');
     const sc=st==='Present'?'tgg':st==='Working'?'tgb':st.includes('Leave')||st.includes('College')?'tgr':st==='Late'?'tgo':'tg';
     const notes=[ww?'Work report logged':'',ll.length?ll.map(x=>esc(x.r||x.t)).join('; '):''].filter(Boolean).join(' · ');
-    const editBtn=ll.length?ll.map(x=>'<button class="b" style="padding:3px 8px;font-size:12px" onclick="EL('+x.id+')">Edit leave</button>').join(' '):'';
-    return '<tr><td>'+esc(d)+'</td><td>'+esc(aa&&aa.li?to12(aa.li):'--')+'</td><td>'+esc(aa&&aa.lo?to12(aa.lo):'--')+'</td><td><span class="tg '+sc+'">'+esc(st)+'</span></td><td>'+notes+'</td><td class="ra">'+editBtn+' <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'attendance\','+(aa?aa.id:'')+')">Del</button></td></tr>';
+    const editBtn=ll.length?ll.map(x=>'<button class="b" style="padding:3px 8px;font-size:12px" onclick="EL('+x.id+')">Edit leave</button> <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'leaves\','+x.id+')">Del leave</button>').join(' '):'';
+    const attDel=aa?' <button class="b" style="padding:3px 8px;font-size:12px" onclick="DI(\'attendance\','+aa.id+')">Del</button>':'';
+    return '<tr><td>'+esc(d)+'</td><td>'+esc(aa&&aa.li?to12(aa.li):'--')+'</td><td>'+esc(aa&&aa.lo?to12(aa.lo):'--')+'</td><td><span class="tg '+sc+'">'+esc(st)+'</span></td><td>'+notes+'</td><td class="ra">'+editBtn+attDel+'</td></tr>';
   }).join('')||'<tr><td colspan="6" style="color:var(--text-2);padding:12px 0">No data yet</td></tr>';
 }
 
@@ -866,12 +1174,13 @@ window.DX=function(ty){
   }
 };
 
-window.DC=function(ds){
-  const v=DATA[ds];if(!v.length)return alert('No data to export');
+window.DC=function(ds,mo){
+  let v=DATA[ds];if(mo)v=v.filter(x=>x.d&&x.d.slice(0,7)===mo);
+  if(!v.length)return alert('No data to export');
   const h=Object.keys(v[0]).filter(k=>k!=='id');
   const r=[h];v.forEach(row=>r.push(h.map(k=>row[k]||'')));
   const csv=r.map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
-  DB(csv,ds+'_'+Tm+'.csv','text/csv');
+  DB(csv,ds+'_'+(mo||Tm)+'.csv','text/csv');
 };
 
 window.RV=function(){
@@ -930,6 +1239,7 @@ window.RC=function(){
 
 document.getElementById('gomo').addEventListener('change',RGoal);
 init();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave();});
 })();
 </script>
 </body>
